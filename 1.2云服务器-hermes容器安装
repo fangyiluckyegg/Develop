@@ -38,14 +38,14 @@ docker run -d \
   --restart unless-stopped \
   -p 9119:9119 \
   -v /root/.hermes:/opt/data \
+  -v /etc/localtime:/etc/localtime:ro \
+  -v /etc/timezone:/etc/timezone:ro \
   --entrypoint /bin/bash \
-  nousresearch/hermes-agent:v2026.5.16 \
+  nousresearch/hermes-agent:v2026.7.20 \
   -c "sleep 3650d"
 
 # 4.进入容器初始化 Hermes
 sudo docker exec -it hermes bash
-# ① 初始化（只跑一次）
-/opt/hermes/.venv/bin/hermes init
 # 退出容器
 exit
 # 查看容器是否启动成功
@@ -69,6 +69,19 @@ model:
   default: mimo/mimo-v2.5-pro
   provider: mimo
 EOF
+
+cat > /opt/data/config.yaml << 'EOF'
+custom_providers:
+  - name: agnes                 # 自定义端点名字，随意但别重复
+    base_url: https://apihub.agnes-ai.com/v1
+    key_env: AGNES_API_KEY      # 从 .env 读密钥，不硬编码
+    api_mode: chat_completions  # OpenAI 兼容协议
+
+model:
+  provider: custom:agnes        # 用 custom:<上面name>
+  default: agnes-2.0-flash
+EOF
+
 
 # 6.启动 9119 Dashboard 后台（仅启动网页配置）
 # 退出容器
@@ -143,3 +156,21 @@ hermes gateway install --system
 
 # 推出tui,立即执行启动看看
 docker exec -it hermes /opt/hermes/.venv/bin/hermes cron tick
+
+
+http://118.25.129.219:9119/login?next=%2F
+admin admin+++
+
+
+请执行以下完整任务：
+1.使用 promotions-collector skill 收集当日湖州市区的生活消费优惠信息并生成样式美观的HTML格式日报
+2.使用PowerShell或python发送邮件
+- SMTP服务器：smtp.qq.com
+- 端口：587
+- 发件人：1282864@qq.com
+- 收件人：1282864@qq.com
+- 抄送：luckyegg@139.com, luckymilk@139.com, crhdexiaohao123@163.com
+- 授权码：qmwzuortftapcbcb
+- 邮件主题：湖州市区生活消费优惠信息日报_YYYY-MM-DD
+- 确保邮件发送成功（收件人和所有抄送人都收到）
+- 所有步骤在同一会话中完成
